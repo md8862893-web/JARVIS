@@ -32,6 +32,8 @@ def test_get_settings_returns_defaults(fresh_settings: None) -> None:
     assert settings.debug is False
     assert settings.log_level == "INFO"
     assert settings.log_dir == get_repo_root() / "logs"
+    assert settings.host == "127.0.0.1"
+    assert settings.port == 8756
 
 
 def test_environment_variables_override_defaults(
@@ -75,6 +77,30 @@ def test_log_level_is_case_insensitive(fresh_settings: None) -> None:
     """Level names are accepted case-insensitively and stored in uppercase."""
     settings = Settings(log_level="debug")
     assert settings.log_level == "DEBUG"
+
+
+def test_host_and_port_env_override(
+    fresh_settings: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``JARVIS_HOST`` and ``JARVIS_PORT`` change the bind settings."""
+    monkeypatch.setenv("JARVIS_HOST", "localhost")
+    monkeypatch.setenv("JARVIS_PORT", "9001")
+    get_settings.cache_clear()
+    settings = get_settings()
+    assert settings.host == "localhost"
+    assert settings.port == 9001
+
+
+def test_port_out_of_range_raises(
+    fresh_settings: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A privileged or oversized ``JARVIS_PORT`` is rejected."""
+    monkeypatch.setenv("JARVIS_PORT", "80")
+    get_settings.cache_clear()
+    with pytest.raises(ValidationError):
+        get_settings()
 
 
 def test_missing_env_file_is_not_an_error(

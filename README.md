@@ -1,7 +1,7 @@
 # JARVIS
 
-Desktop assistant for Windows 10/11. This repository is in **Phase 2 —
-configuration and environment**: a runnable Python skeleton with typed
+Desktop assistant for Windows 10/11. This repository is in **Phase 3 —
+core backend application skeleton**: a local FastAPI service with typed
 settings, logging, and tests. There are no tools, no LLM calls, and no
 system-control code yet.
 
@@ -34,7 +34,8 @@ source .venv/bin/activate
 ```
 
 Install the package in editable mode with development dependencies
-(runtime: `pydantic-settings`; dev: `pytest`):
+(runtime: `pydantic-settings`, `fastapi`, `uvicorn`; dev: `pytest`,
+`httpx`):
 
 ```bash
 pip install -e ".[dev]"
@@ -42,21 +43,21 @@ pip install -e ".[dev]"
 
 ## Run
 
+Foundation smoke test (logs a startup line and exits `0`):
+
 ```bash
 python -m jarvis.main
 ```
 
-This configures logging, writes `JARVIS foundation initialized` to both
-the console and `logs/jarvis.log`, and exits with status code `0`.
-
-Confirm the exit code:
+Local HTTP service (default `127.0.0.1:8756`):
 
 ```bash
-# Linux / macOS
-echo $?
+python -m jarvis.server
+```
 
-# Windows (cmd)
-echo %ERRORLEVEL%
+```bash
+curl http://127.0.0.1:8756/health
+curl http://127.0.0.1:8756/status
 ```
 
 ## Configuration
@@ -71,8 +72,13 @@ fine — defaults apply. Copy `.env.example` to `.env` to override.
 | `JARVIS_DEBUG` | `false` | Developer / verbose flag |
 | `JARVIS_LOG_LEVEL` | `INFO` | Console log level (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) |
 | `JARVIS_LOG_DIR` | `<repo>/logs` | Rotating log directory |
+| `JARVIS_HOST` | `127.0.0.1` | HTTP bind address (loopback by default) |
+| `JARVIS_PORT` | `8756` | HTTP bind port (`1024`–`65535`) |
 
 Invalid `JARVIS_LOG_LEVEL` values raise a validation error at load time.
+`JARVIS_PORT` outside `1024`–`65535` is also rejected. Binding
+`JARVIS_HOST` to a non-loopback address logs a warning: there is no
+authentication layer yet.
 
 ## Test
 
@@ -92,8 +98,8 @@ A new contributor can confirm the foundation is healthy with:
 2. Install dependencies: `pip install -e ".[dev]"`.
 3. Run `python -m jarvis.main` — confirm the startup message appears on
    the console **and** in `logs/jarvis.log`, then confirm exit code `0`.
-4. Run `JARVIS_LOG_LEVEL=DEBUG python -m jarvis.main` — confirm DEBUG
-   lines appear on the console (settings flow into logging).
+4. Run `python -m jarvis.server` and `curl http://127.0.0.1:8756/health`
+   — confirm `{"status":"ok"}`.
 5. Run `pytest` from the repository root — all tests pass.
 6. Confirm `git status` does not list `.env`, `__pycache__/`, virtual
    environment directories, or `logs/*.log` as untracked files that
@@ -104,9 +110,10 @@ A new contributor can confirm the foundation is healthy with:
 ```text
 .
 ├── src/jarvis/          # installable package
-│   ├── main.py          # entry point
+│   ├── main.py          # Phase 1 smoke-test entry
+│   ├── server.py        # Phase 3 HTTP entry (uvicorn)
 │   ├── logging_setup.py # console + rotating file logging
-│   ├── core/            # placeholder (Phase 3)
+│   ├── core/            # FastAPI app factory + middleware
 │   ├── tools/           # placeholder (Phase 5)
 │   └── config/          # settings + repo-root paths
 ├── tests/               # pytest suite
@@ -128,5 +135,5 @@ Do not log credentials, tokens, file contents, or a full `Settings` dump.
 
 ## Scope
 
-Phase 2 adds configuration only. The FastAPI service layer, permissions,
-tools, and LLM integration belong to later phases.
+Phase 3 adds the local HTTP service only. Permissions, tools, and LLM
+integration belong to later phases.

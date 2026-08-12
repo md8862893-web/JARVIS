@@ -30,6 +30,8 @@ class Settings(BaseSettings):
         debug: Feature flag for verbose / developer behaviour.
         log_level: Console log level name (file logging stays DEBUG).
         log_dir: Directory for rotating log files.
+        host: HTTP bind address. Defaults to loopback only.
+        port: HTTP bind port in the 1024–65535 range.
     """
 
     model_config = SettingsConfigDict(
@@ -43,6 +45,8 @@ class Settings(BaseSettings):
     debug: bool = False
     log_level: str = "INFO"
     log_dir: Path = Field(default_factory=lambda: get_repo_root() / "logs")
+    host: str = "127.0.0.1"
+    port: int = Field(default=8756, ge=1024, le=65535)
 
     @field_validator("log_level", mode="before")
     @classmethod
@@ -72,6 +76,15 @@ class Settings(BaseSettings):
         if value.is_absolute():
             return value
         return get_repo_root() / value
+
+    @field_validator("host")
+    @classmethod
+    def validate_host(cls, value: str) -> str:
+        """Reject an empty bind address."""
+        host = value.strip()
+        if not host:
+            raise ValueError("host must be a non-empty bind address.")
+        return host
 
 
 @lru_cache(maxsize=1)

@@ -5,16 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jarvis"
 version = "0.1.0"
-description = "JARVIS desktop assistant — Phase 2 configuration and environment"
+description = "JARVIS desktop assistant — Phase 3 local HTTP service"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic-settings>=2.2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "httpx>=0.27",
 ]
 
 [tool.setuptools]

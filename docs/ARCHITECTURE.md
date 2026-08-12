@@ -10,20 +10,19 @@ do not restructure the tree to add features that belong to a future phase.
 
 ## Current status
 
-**Phase 2 — Configuration and environment.** Typed settings via
-`pydantic-settings`, loaded from `JARVIS_`-prefixed environment
-variables and an optional repo-root `.env`. Logging defaults come from
-`Settings`. No FastAPI, no tools, no LLM calls, and no system-control
-code.
+**Phase 3 — Core backend application skeleton.** A FastAPI local
+service (`create_app()`), request-ID middleware, `/health` and
+`/status`, and `python -m jarvis.server`. No tools, no permission
+system, no LLM calls, and no persisted conversation state.
 
 ## Phased roadmap
 
 | Phase | Scope | Package |
 |-------|--------|---------|
 | 0 | Architecture definition | `docs/ARCHITECTURE.md` |
-| 1 | Repository scaffolding, logging, entry point, tests | `jarvis` (this phase) |
+| 1 | Repository scaffolding, logging, entry point, tests | `jarvis` |
 | 2 | Configuration system | `jarvis.config` |
-| 3 | Core backend / FastAPI service layer | `jarvis.core` |
+| 3 | Core backend / FastAPI service layer | `jarvis.core` (this phase) |
 | 4 | Permission and safety layer | (added in Phase 4) |
 | 5+ | Tool-based agent system | `jarvis.tools` |
 | 12 | LLM integration | (added in Phase 12) |
@@ -38,7 +37,8 @@ stable location to build into.
 - Tool-based agent system (Phase 5+).
 - LLM integration as a late, isolated concern (Phase 12).
 
-Phase 2 implements none of the above.
+Phase 3 implements the FastAPI service layer only. Permission checks,
+tools, and LLM integration are still later phases.
 
 ## Configuration
 
@@ -54,10 +54,19 @@ repository root (walks up to `pyproject.toml`). Do not log
 handler under `Settings.log_dir` (default `logs/`, always DEBUG). Never
 log credentials, tokens, or file contents.
 
-## Entry point
+## HTTP service
+
+`jarvis.core.create_app()` is side-effect-free. `python -m jarvis.server`
+configures logging and serves it with uvicorn on `Settings.host` /
+`Settings.port` (default `127.0.0.1:8756`). Non-loopback binds log a
+WARNING; they are not blocked.
+
+`GET /health` returns `{"status": "ok"}`. `GET /status` returns only
+`app_env`, `debug`, and `version`. Each response carries `X-Request-ID`.
+
+## Entry points
 
 ```text
-python -m jarvis.main
+python -m jarvis.main      # Phase 1 smoke test: log and exit 0
+python -m jarvis.server    # Phase 3 local HTTP service
 ```
-
-Starts, logs `JARVIS foundation initialized`, and exits 0.
