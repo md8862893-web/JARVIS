@@ -5,10 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jarvis"
 version = "0.1.0"
-description = "JARVIS desktop assistant — Phase 1 foundation scaffolding"
+description = "JARVIS desktop assistant — Phase 2 configuration and environment"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "pydantic-settings>=2.2",
+]
 
 [project.optional-dependencies]
 dev = [

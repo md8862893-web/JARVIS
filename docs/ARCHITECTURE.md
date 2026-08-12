@@ -10,9 +10,11 @@ do not restructure the tree to add features that belong to a future phase.
 
 ## Current status
 
-**Phase 1 — Project foundation.** Scaffolding only: package layout,
-logging, a no-op entry point, and a test harness. No tools, no LLM
-calls, no system-control code, and no real configuration logic.
+**Phase 2 — Configuration and environment.** Typed settings via
+`pydantic-settings`, loaded from `JARVIS_`-prefixed environment
+variables and an optional repo-root `.env`. Logging defaults come from
+`Settings`. No FastAPI, no tools, no LLM calls, and no system-control
+code.
 
 ## Phased roadmap
 
@@ -36,13 +38,21 @@ stable location to build into.
 - Tool-based agent system (Phase 5+).
 - LLM integration as a late, isolated concern (Phase 12).
 
-Phase 1 implements none of the above.
+Phase 2 implements none of the above.
+
+## Configuration
+
+`jarvis.config.get_settings()` returns a cached `Settings` instance.
+`jarvis.config.get_repo_root()` is the only supported way to locate the
+repository root (walks up to `pyproject.toml`). Do not log
+`settings.model_dump()` — that would leak secrets added in later phases.
 
 ## Logging
 
-`jarvis.logging_setup.configure_logging()` installs a console handler and
-a rotating file handler under `logs/`. Never log credentials, tokens, or
-file contents.
+`jarvis.logging_setup.configure_logging()` installs a console handler
+(level from `Settings.log_level`, default INFO) and a rotating file
+handler under `Settings.log_dir` (default `logs/`, always DEBUG). Never
+log credentials, tokens, or file contents.
 
 ## Entry point
 
